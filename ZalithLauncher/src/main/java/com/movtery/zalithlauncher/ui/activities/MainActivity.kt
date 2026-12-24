@@ -42,21 +42,14 @@ import com.movtery.guide.GuideHost
 import com.movtery.petlib.PetGazeRouter
 import com.movtery.zalithlauncher.R
 import androidx.compose.runtime.mutableStateOf
-
 import androidx.compose.runtime.remember
-
 import androidx.compose.runtime.setValue
-
 import androidx.compose.ui.window.Dialog
-
 import androidx.compose.ui.window.DialogProperties
-
-import com.saha.launcher.features.BlackholeBackground
-
 import com.saha.launcher.features.SahaDiscordPromoDialog
-
 import com.saha.launcher.features.SahaSplashScreen
-import com.saha.launcher.features.SahaFullOverlay
+import com.saha.launcher.v2.SahaBlackholeBackground
+import com.saha.launcher.v2.SahaPrecisionHUD
 import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
@@ -357,45 +350,25 @@ class MainActivity : BaseAppCompatActivity() {
             ) {
                 ObserveFullScreenSetting(LauncherSettings.launcherFullScreen.state)
         var showSahaSplash by remember { mutableStateOf(true) }
-
         var showSahaDiscord by remember { mutableStateOf(false) }
-
         val sahaSoundId = remember { resources.getIdentifier("saha_splash", "raw", packageName) }
-
         if (showSahaSplash) {
-
             Dialog(
-
                 onDismissRequest = {},
-
                 properties = DialogProperties(usePlatformDefaultWidth = false)
-
             ) {
-
                 SahaSplashScreen(
-
                     logoResId = R.drawable.ic_saha_logo,
-
                     soundResId = if (sahaSoundId != 0) sahaSoundId else null,
-
                     onFinished = {
-
                         showSahaSplash = false
-
                         showSahaDiscord = true
-
                     }
-
                 )
-
             }
-
         }
-
         if (showSahaDiscord) {
-
             SahaDiscordPromoDialog(onDismiss = { showSahaDiscord = false })
-
         }
 
                 val guides = rememberAppGuides(eventViewModel)
@@ -406,9 +379,9 @@ class MainActivity : BaseAppCompatActivity() {
                     Background(
                         modifier = Modifier.fillMaxSize(),
                         viewModel = backgroundViewModel
-            )
-            BlackholeBackground()
-            SahaFullOverlay()
+                    )
+            SahaBlackholeBackground()
+            SahaPrecisionHUD()
 
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
