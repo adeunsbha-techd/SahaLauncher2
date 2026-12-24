@@ -56,6 +56,7 @@ import com.saha.launcher.features.BlackholeBackground
 import com.saha.launcher.features.SahaDiscordPromoDialog
 
 import com.saha.launcher.features.SahaSplashScreen
+import com.saha.launcher.features.SahaFullOverlay
 import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
@@ -407,6 +408,7 @@ class MainActivity : BaseAppCompatActivity() {
                         viewModel = backgroundViewModel
             )
             BlackholeBackground()
+            SahaFullOverlay()
 
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
