@@ -50,7 +50,6 @@ fun SahaPrecisionHUD() {
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         Image(painterResource(com.movtery.zalithlauncher.R.drawable.img_launcher), "SahaLauncher", Modifier.size(46.dp))
-        SahaRailItem("Boost", SahaBoosterState.masterBoostEnabled, accent.primary) { showBooster = true }
         SahaRailItem("Rekam", SahaRecorderState.isRecording, Color(0xFFFF1744)) { showRecorder = true }
         SahaRailItem("Cek log", false, accent.primary) {
             crashReport = SahaCrashAnalyzer.analyzeLog(File(context.getExternalFilesDir(null), "latestlog.txt"))
