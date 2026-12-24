@@ -688,11 +688,11 @@ fun ZalithLauncherTheme(
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
             shapes = androidx.compose.material3.Shapes(
-                extraSmall = androidx.compose.foundation.shape.CutCornerShape(3.dp),
-                small = androidx.compose.foundation.shape.CutCornerShape(6.dp),
-                medium = androidx.compose.foundation.shape.CutCornerShape(topStart = 12.dp, bottomEnd = 12.dp),
-                large = androidx.compose.foundation.shape.CutCornerShape(topStart = 18.dp, bottomEnd = 18.dp),
-                extraLarge = androidx.compose.foundation.shape.CutCornerShape(topStart = 24.dp, bottomEnd = 24.dp)
+                extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                small = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                medium = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                large = androidx.compose.foundation.shape.RoundedCornerShape(8.dp),
+                extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
             ),
             content = content
         )

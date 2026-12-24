@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import androidx.compose.foundation.background
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -43,8 +44,6 @@ import com.movtery.petlib.PetGazeRouter
 import com.movtery.zalithlauncher.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.remember
-import com.saha.launcher.v3.SahaBlackholeBackground
-import com.saha.launcher.v3.SahaPrecisionHUD
 import com.saha.launcher.v3.SahaSplashAndDiscordHost
 import com.saha.launcher.v3.SahaThemeOverride
 
@@ -345,7 +344,7 @@ class MainActivity : BaseAppCompatActivity() {
             val sahaSoundId = remember { resources.getIdentifier("saha_splash", "raw", packageName) }
             SahaThemeOverride {
                 Box(modifier = Modifier.fillMaxSize()) {
-                    SahaBlackholeBackground()
+                    Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color(0xFF17181A)))
                     ZalithLauncherTheme(
                 backgroundViewModel = backgroundViewModel,
                 festivals = emptyList()
@@ -358,8 +357,6 @@ class MainActivity : BaseAppCompatActivity() {
                     nextTip = { NextTipLabel(it) }
                 ) {
 
-                    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
-                    Box(Modifier.weight(1f)) {
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
                         eventViewModel = eventViewModel,
@@ -369,9 +366,6 @@ class MainActivity : BaseAppCompatActivity() {
                             errorViewModel.showError(it)
                         }
                     )
-                    }
-                    com.saha.launcher.v3.SahaPrecisionHUD()
-                    }
 
                     //节日彩蛋效果层
                     FestivalEffects(

@@ -2,8 +2,8 @@ package com.saha.launcher.v3
 
 import android.app.ActivityManager
 import android.content.Context
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -22,11 +22,13 @@ import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.setting.GameSettings
 import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.setting.findBestRAMAllocation
+import java.io.File
 import kotlin.math.roundToInt
 
 @Composable
 fun SahaHome(
     account: @Composable () -> Unit,
+    model: @Composable (Modifier) -> Unit,
     onAccount: () -> Unit,
     onVersions: () -> Unit,
     onVersionSettings: (Version) -> Unit,
@@ -35,59 +37,105 @@ fun SahaHome(
 ) {
     val context = LocalContext.current
     val version by VersionsManager.currentVersion.collectAsStateWithLifecycle()
-    val prefs = remember { context.getSharedPreferences("saha_home", Context.MODE_PRIVATE) }
-    var server by remember { mutableStateOf(prefs.getString("server", "") ?: "") }
+    var dialog by remember { mutableStateOf("") }
+    var menu by remember { mutableStateOf(false) }
+    val recordFile = remember { File(context.filesDir, "saha_record") }
+    var recording by remember { mutableStateOf(recordFile.exists()) }
+    val card = MaterialTheme.colorScheme.surfaceContainer
 
-    Row(Modifier.fillMaxSize().padding(14.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+    Row(
+        Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
         Column(
             Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterVertically)
         ) {
-            Panel { Box(Modifier.fillMaxWidth().clickable(onClick = onAccount)) { account() } }
-            Text(
-                version?.getVersionName() ?: "Belum ada versi",
-                fontSize = 28.sp, fontWeight = FontWeight.Black,
-                maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = onVersions) { Text("Ganti versi") }
-                version?.let { v -> OutlinedButton(onClick = { onVersionSettings(v) }) { Text("Atur versi") } }
+            Surface(onClick = onAccount, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = card) {
+                account()
             }
-            Button(
-                onClick = { onPlay(version) },
-                modifier = Modifier.fillMaxWidth().height(58.dp),
-                shape = MaterialTheme.shapes.large
-            ) { Text("Main", fontSize = 22.sp, fontWeight = FontWeight.Black) }
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = server,
-                    onValueChange = { server = it.trim(); prefs.edit().putString("server", server).apply() },
-                    label = { Text("Alamat server") },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f)
-                )
-                Button(onClick = { onJoin(version, server) }, enabled = version != null && server.isNotEmpty()) {
-                    Text("Gabung")
+            Surface(onClick = onVersions, modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium, color = card) {
+                Row(Modifier.height(48.dp).padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(version?.getVersionName() ?: "Pilih versi", Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    version?.let { v ->
+                        TextButton(onClick = { onVersionSettings(v) }) { Text("Atur", color = MaterialTheme.colorScheme.onSurface) }
+                    }
+                }
+            }
+            Button(onClick = { onPlay(version) }, modifier = Modifier.fillMaxWidth().height(52.dp), shape = MaterialTheme.shapes.medium) {
+                Text("Main", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeButton("Performa", Modifier.weight(1f)) { dialog = "performa" }
+                HomeButton("Server", Modifier.weight(1f)) { dialog = "server" }
+                Box(Modifier.weight(1f)) {
+                    HomeButton("Lainnya", Modifier.fillMaxWidth()) { menu = true }
+                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(if (recording) "Matikan mode rekam" else "Nyalakan mode rekam") },
+                            onClick = {
+                                if (recording) recordFile.delete() else recordFile.createNewFile()
+                                recording = recordFile.exists()
+                                menu = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Discord") },
+                            onClick = {
+                                menu = false
+                                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/6ANsUMJyaa"))) }
+                            }
+                        )
+                    }
                 }
             }
         }
-        Column(
-            Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            SahaPerformance()
-        }
+        model(Modifier.weight(1f).fillMaxHeight())
+    }
+
+    if (dialog == "performa") {
+        AlertDialog(
+            onDismissRequest = { dialog = "" },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SahaPerformance()
+                }
+            },
+            confirmButton = { TextButton(onClick = { dialog = "" }) { Text("Selesai", color = MaterialTheme.colorScheme.onSurface) } }
+        )
+    }
+    if (dialog == "server") {
+        val prefs = remember { context.getSharedPreferences("saha_home", Context.MODE_PRIVATE) }
+        var server by remember { mutableStateOf(prefs.getString("server", "") ?: "") }
+        AlertDialog(
+            onDismissRequest = { dialog = "" },
+            title = { Text("Gabung server") },
+            text = {
+                OutlinedTextField(value = server, onValueChange = { server = it.trim() }, label = { Text("Alamat server") }, singleLine = true)
+            },
+            confirmButton = {
+                Button(
+                    enabled = version != null && server.isNotEmpty(),
+                    onClick = {
+                        prefs.edit().putString("server", server).apply()
+                        dialog = ""
+                        onJoin(version, server)
+                    }
+                ) { Text("Gabung") }
+            }
+        )
     }
 }
 
 @Composable
-private fun Panel(content: @Composable ColumnScope.() -> Unit) {
-    Column(
-        Modifier.fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.shapes.medium)
-            .padding(12.dp),
-        content = content
-    )
+private fun HomeButton(label: String, modifier: Modifier, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = MaterialTheme.shapes.medium,
+        contentPadding = PaddingValues(horizontal = 4.dp),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
+    ) { Text(label, maxLines = 1) }
 }
 
 @Composable
@@ -116,7 +164,7 @@ private fun SahaPerformance() {
                 )
             }
     }
-    Panel {
+    Column {
         var res by remember(resolution) { mutableStateOf(resolution.toFloat()) }
         Text("Resolusi game ${res.roundToInt()}%")
         Slider(

@@ -146,6 +146,7 @@ fun LauncherScreen(
     ) { isVisible ->
         com.saha.launcher.v3.SahaHome(
             account = { AccountAvatarRow() },
+            model = { m -> PetModelContent(dockedSide = ActionMenuSide.END, modifier = m) },
             onAccount = {
                 backStackViewModel.mainScreen.navigateTo(
                     screenKey = NestedNavKey.AccountManager(FirstLoginMenu.NONE),
