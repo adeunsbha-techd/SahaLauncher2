@@ -83,7 +83,7 @@ object LauncherSettings : SettingsRegistry() {
     /**
      * 主界面操作菜单的停泊侧
      */
-    val launcherActionMenuSide = enumSetting("launcherActionMenuSide", ActionMenuSide.END)
+    val launcherActionMenuSide = enumSetting("launcherActionMenuSide", ActionMenuSide.START)
 
     /**
      * 启动器任务菜单是否展开

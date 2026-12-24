@@ -357,8 +357,9 @@ class MainActivity : BaseAppCompatActivity() {
                     guides.mainScreen,
                     nextTip = { NextTipLabel(it) }
                 ) {
-                    SahaBlackholeBackground()
 
+                    androidx.compose.foundation.layout.Row(Modifier.fillMaxSize()) {
+                    Box(Modifier.weight(1f)) {
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
                         eventViewModel = eventViewModel,
@@ -368,6 +369,9 @@ class MainActivity : BaseAppCompatActivity() {
                             errorViewModel.showError(it)
                         }
                     )
+                    }
+                    com.saha.launcher.v3.SahaPrecisionHUD()
+                    }
 
                     //节日彩蛋效果层
                     FestivalEffects(
@@ -565,7 +569,6 @@ class MainActivity : BaseAppCompatActivity() {
                     }
                 )
             }
-                    SahaPrecisionHUD()
                     SahaSplashAndDiscordHost(
                         logoResId = R.drawable.ic_saha_logo,
                         soundResId = if (sahaSoundId != 0) sahaSoundId else null

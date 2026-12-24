@@ -26,6 +26,8 @@ object SahaRecorderState {
 
 @Composable
 fun SahaRecorderDialog(onDismiss: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    SahaRecorderState.isRecording = java.io.File(ctx.filesDir, "saha_record").exists()
     val context = LocalContext.current
     val accent = SahaUiConfig.accent
 
@@ -121,6 +123,7 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                 Button(
                     onClick = {
                         SahaRecorderState.isRecording = !SahaRecorderState.isRecording
+                        java.io.File(ctx.filesDir, "saha_record").let { if (SahaRecorderState.isRecording) it.createNewFile() else it.delete() }
                         val msg = if (SahaRecorderState.isRecording) {
                             "SahaRecorder SIAP (${SahaRecorderState.fpsTarget} FPS / ${SahaRecorderState.bitrateMbps} Mbps)"
                         } else {
@@ -136,7 +139,7 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = if (SahaRecorderState.isRecording) "STOP RECORDING" else "MULAI RECORDING",
+                        text = if (SahaRecorderState.isRecording) "MATIKAN MODE REKAM" else "NYALAKAN MODE REKAM",
                         color = Color.White,
                         fontWeight = FontWeight.Black
                     )

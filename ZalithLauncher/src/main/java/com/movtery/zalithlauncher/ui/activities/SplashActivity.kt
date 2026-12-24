@@ -136,9 +136,10 @@ class SplashActivity : BaseAppCompatActivity() {
 
         setContent {
             ZalithLauncherTheme {
+                com.saha.launcher.v3.SahaBlackholeBackground()
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = backgroundColor(),
+                    color = backgroundColor().copy(alpha = 0.55f),
                     contentColor = onBackgroundColor()
                 ) {
                     SplashScreen(

@@ -1,5 +1,13 @@
 package com.saha.launcher.v3
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.BorderStroke
@@ -31,118 +39,27 @@ fun SahaPrecisionHUD() {
     var showThemeDialog by remember { mutableStateOf(false) }
     var crashReport by remember { mutableStateOf<SahaCrashAnalyzer.CrashReport?>(null) }
 
-    Box(
+    Column(
         modifier = Modifier
-            .fillMaxSize()
-            .zIndex(50f)
-            .padding(12.dp)
+            .fillMaxHeight()
+            .width(84.dp)
+            .background(Color(0xF2030306))
+            .verticalScroll(rememberScrollState())
+            .padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Row(
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .background(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color(0xEB06060A), accent.primary.copy(alpha = 0.25f))
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .border(1.dp, accent.primary.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
-                .padding(horizontal = 12.dp, vertical = 7.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(26.dp)
-                    .background(Color.White, RoundedCornerShape(6.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("S", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 15.sp)
-            }
-            Column {
-                Text(
-                    text = "SAHALAUNCHER",
-                    color = Color.White,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 13.sp,
-                    letterSpacing = 2.2.sp
-                )
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(6.dp)
-                            .background(
-                                if (SahaBoosterState.masterBoostEnabled) Color(0xFF00E676) else Color(0xFF888894),
-                                CircleShape
-                            )
-                    )
-                    Text(
-                        text = if (SahaBoosterState.masterBoostEnabled) {
-                            "20x BOOST • ${if (SahaBoosterState.forceVulkanAllDevice) "VULKAN" else "GL"}"
-                        } else {
-                            "STANDARD ENGINE"
-                        },
-                        color = Color(0xFFDDDDDF),
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.9.sp
-                    )
-                }
-            }
+        Image(painterResource(com.movtery.zalithlauncher.R.drawable.img_launcher), "SahaLauncher", Modifier.size(46.dp))
+        SahaRailItem("Boost", SahaBoosterState.masterBoostEnabled, accent.primary) { showBooster = true }
+        SahaRailItem("Rekam", SahaRecorderState.isRecording, Color(0xFFFF1744)) { showRecorder = true }
+        SahaRailItem("Cek log", false, accent.primary) {
+            crashReport = SahaCrashAnalyzer.analyzeLog(File(context.getExternalFilesDir(null), "latestlog.txt"))
         }
-
-        Surface(
-            modifier = Modifier.align(Alignment.BottomStart),
-            shape = RoundedCornerShape(14.dp),
-            color = Color(0xE007070C),
-            border = BorderStroke(1.dp, Color(0x38FFFFFF))
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SahaDockPill(
-                    label = "FPS BOOSTER",
-                    active = SahaBoosterState.masterBoostEnabled,
-                    activeColor = accent.primary
-                ) { showBooster = true }
-
-                SahaDockPill(
-                    label = if (SahaRecorderState.isRecording) "REC ●" else "REC",
-                    active = SahaRecorderState.isRecording,
-                    activeColor = Color(0xFFFF1744)
-                ) { showRecorder = true }
-
-                SahaDockPill(
-                    label = "CRASH",
-                    active = false,
-                    activeColor = accent.primary
-                ) {
-                    val logFile = File(context.getExternalFilesDir(null), "latestlog.txt")
-                    crashReport = SahaCrashAnalyzer.analyzeLog(logFile)
-                }
-
-                SahaDockPill(
-                    label = "TEMA",
-                    active = false,
-                    activeColor = accent.secondary
-                ) { showThemeDialog = true }
-
-                SahaDockPill(
-                    label = "DISCORD",
-                    active = true,
-                    activeColor = Color(0xFF5865F2)
-                ) {
-                    try {
-                        val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/6ANsUMJyaa"))
-                        context.startActivity(intent)
-                    } catch (_: Exception) {}
-                }
-            }
+        SahaRailItem("Tema", false, accent.primary) { showThemeDialog = true }
+        SahaRailItem("Discord", false, accent.primary) {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://discord.gg/6ANsUMJyaa")))
+            } catch (_: Exception) {}
         }
     }
 
@@ -230,28 +147,16 @@ fun SahaPrecisionHUD() {
 }
 
 @Composable
-private fun SahaDockPill(
-    label: String,
-    active: Boolean,
-    activeColor: Color,
-    onClick: () -> Unit
-) {
-    val isMonoWhite = active && activeColor == Color.White
-    Button(
-        onClick = onClick,
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
-        modifier = Modifier.height(30.dp),
-        shape = RoundedCornerShape(8.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (active) activeColor else Color(0xFF171722)
-        )
+private fun SahaRailItem(label: String, active: Boolean, color: Color, onClick: () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp)
+            .background(if (active) color.copy(alpha = 0.18f) else Color.Transparent)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = label,
-            color = if (isMonoWhite) Color.Black else Color.White,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 0.7.sp
-        )
+        if (active) Box(Modifier.align(Alignment.CenterEnd).width(3.dp).height(28.dp).background(color))
+        Text(label, color = if (active) color else Color(0xFFD8D4CE), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }

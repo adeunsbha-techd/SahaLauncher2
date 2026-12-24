@@ -677,12 +677,14 @@ fun GameScreen(
 
             //控制布局层
             val controlsOpacity by GameUiSettings.controlsOpacity.flow.collectAsStateWithLifecycle()
+            val recordContext = androidx.compose.ui.platform.LocalContext.current
+            val recordMode = androidx.compose.runtime.remember { java.io.File(recordContext.filesDir, "saha_record").exists() }
             ControlBoxLayout(
                 modifier = Modifier.fillMaxSize(),
                 observedLayout = viewModel.observableLayout,
                 eventHandler = viewModel.eventHandler,
                 checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
-                opacity = { (controlsOpacity.toFloat() / 100f).coerceIn(0f, 1f) },
+                opacity = { if (recordMode) 0f else (controlsOpacity.toFloat() / 100f).coerceIn(0f, 1f) },
                 markPointerAsMoveOnly = { viewModel.moveOnlyPointers.add(it) },
                 onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
                 onReleasePointer = { viewModel.occupiedPointers.remove(it) },

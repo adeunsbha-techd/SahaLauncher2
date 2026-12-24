@@ -12,13 +12,14 @@ enum class SahaAccentPreset(
     val secondary: Color,
     val glow: Color
 ) {
+    ACCRETION("Lubang Hitam", Color(0xFFFFA43A), Color(0xFFFFE2B8), Color(0x66FFA43A)),
     CRIMSON("Crimson", Color(0xFFFF1744), Color(0xFFFF6E40), Color(0x66FF1744)),
     CYAN("Cyber Cyan", Color(0xFF00E5FF), Color(0xFF7C4DFF), Color(0x6600E5FF)),
     MONO("AMOLED Mono", Color(0xFFFFFFFF), Color(0xFFB0BEC5), Color(0x55FFFFFF))
 }
 
 object SahaUiConfig {
-    var accent by mutableStateOf(SahaAccentPreset.CRIMSON)
+    var accent by mutableStateOf(SahaAccentPreset.ACCRETION)
     var blackholeIntensity by mutableStateOf(0.85f)
     var showBlackhole by mutableStateOf(true)
 }
@@ -26,7 +27,7 @@ object SahaUiConfig {
 fun buildSahaGlassColorScheme(accent: SahaAccentPreset): ColorScheme {
     return darkColorScheme(
         primary = accent.primary,
-        onPrimary = if (accent == SahaAccentPreset.MONO) Color.Black else Color.White,
+        onPrimary = if (accent == SahaAccentPreset.MONO || accent == SahaAccentPreset.ACCRETION) Color.Black else Color.White,
         primaryContainer = accent.primary.copy(alpha = 0.22f),
         onPrimaryContainer = Color.White,
         secondary = accent.secondary,
