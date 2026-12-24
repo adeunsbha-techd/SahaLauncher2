@@ -41,15 +41,13 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.movtery.guide.GuideHost
 import com.movtery.petlib.PetGazeRouter
 import com.movtery.zalithlauncher.R
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import com.saha.launcher.features.SahaDiscordPromoDialog
-import com.saha.launcher.features.SahaSplashScreen
-import com.saha.launcher.v2.SahaBlackholeBackground
-import com.saha.launcher.v2.SahaPrecisionHUD
+import com.saha.launcher.v3.SahaBlackholeBackground
+import com.saha.launcher.v3.SahaPrecisionHUD
+import com.saha.launcher.v3.SahaSplashAndDiscordHost
+import com.saha.launcher.v3.SahaThemeOverride
+
 import com.movtery.zalithlauncher.context.COPY_LABEL_LINK
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskSystem
@@ -344,44 +342,22 @@ class MainActivity : BaseAppCompatActivity() {
         )
 
         setContent {
-            ZalithLauncherTheme(
+            val sahaSoundId = remember { resources.getIdentifier("saha_splash", "raw", packageName) }
+            SahaThemeOverride {
+                Box(modifier = Modifier.fillMaxSize()) {
+                    SahaBlackholeBackground()
+                    ZalithLauncherTheme(
                 backgroundViewModel = backgroundViewModel,
-                festivals = festivals
+                festivals = emptyList()
             ) {
                 ObserveFullScreenSetting(LauncherSettings.launcherFullScreen.state)
-        var showSahaSplash by remember { mutableStateOf(true) }
-        var showSahaDiscord by remember { mutableStateOf(false) }
-        val sahaSoundId = remember { resources.getIdentifier("saha_splash", "raw", packageName) }
-        if (showSahaSplash) {
-            Dialog(
-                onDismissRequest = {},
-                properties = DialogProperties(usePlatformDefaultWidth = false)
-            ) {
-                SahaSplashScreen(
-                    logoResId = R.drawable.ic_saha_logo,
-                    soundResId = if (sahaSoundId != 0) sahaSoundId else null,
-                    onFinished = {
-                        showSahaSplash = false
-                        showSahaDiscord = true
-                    }
-                )
-            }
-        }
-        if (showSahaDiscord) {
-            SahaDiscordPromoDialog(onDismiss = { showSahaDiscord = false })
-        }
 
                 val guides = rememberAppGuides(eventViewModel)
                 GuideHost(
                     guides.mainScreen,
                     nextTip = { NextTipLabel(it) }
                 ) {
-                    Background(
-                        modifier = Modifier.fillMaxSize(),
-                        viewModel = backgroundViewModel
-                    )
-            SahaBlackholeBackground()
-            SahaPrecisionHUD()
+                    SahaBlackholeBackground()
 
                     MainScreen(
                         screenBackStackModel = screenBackStackModel,
@@ -396,7 +372,7 @@ class MainActivity : BaseAppCompatActivity() {
                     //节日彩蛋效果层
                     FestivalEffects(
                         modifier = Modifier.fillMaxSize(),
-                        festivals = festivals
+                        festivals = emptyList()
                     )
 
                     //启动游戏操作流程
@@ -588,6 +564,13 @@ class MainActivity : BaseAppCompatActivity() {
                         vulkanCheckerViewModel.resumeCont()
                     }
                 )
+            }
+                    SahaPrecisionHUD()
+                    SahaSplashAndDiscordHost(
+                        logoResId = R.drawable.ic_saha_logo,
+                        soundResId = if (sahaSoundId != 0) sahaSoundId else null
+                    )
+                }
             }
         }
     }

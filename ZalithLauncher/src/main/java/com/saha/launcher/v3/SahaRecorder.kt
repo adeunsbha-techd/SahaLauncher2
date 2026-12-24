@@ -1,6 +1,5 @@
-package com.saha.launcher.v2
+package com.saha.launcher.v3
 
-import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -28,12 +27,13 @@ object SahaRecorderState {
 @Composable
 fun SahaRecorderDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
+    val accent = SahaUiConfig.accent
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(18.dp),
-            color = Color(0xF50B0B10),
-            border = BorderStroke(1.dp, Color(0x33FFFFFF))
+            color = Color(0xF709090F),
+            border = BorderStroke(1.dp, accent.primary.copy(alpha = 0.45f))
         ) {
             Column(
                 modifier = Modifier.padding(18.dp),
@@ -52,7 +52,7 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                             )
                     )
                     Text(
-                        "SAHA IN-GAME RECORDER",
+                        text = "SAHA IN-GAME RECORDER",
                         color = Color.White,
                         fontWeight = FontWeight.Black,
                         fontSize = 15.sp,
@@ -61,16 +61,19 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                 }
 
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF12121B), RoundedCornerShape(10.dp))
+                        .padding(10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("Hide Controls in Video", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         Text(
-                            "Rekam surface game bersih (kontrol tetap terlihat di layar via FBO/Replay hook)",
+                            "Mode Clean Capture: sembunyikan overlay tombol di hasil rekaman (kontrol tetap muncul di layar)",
                             color = Color(0xFF9999A6),
-                            fontSize = 11.sp
+                            fontSize = 10.sp
                         )
                     }
                     Switch(
@@ -84,12 +87,33 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                         Button(
                             onClick = { SahaRecorderState.fpsTarget = fps },
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (SahaRecorderState.fpsTarget == fps) Color(0xFFFF1744) else Color(0xFF1A1A24)
+                                containerColor = if (SahaRecorderState.fpsTarget == fps) accent.primary else Color(0xFF1A1A24)
                             ),
                             shape = RoundedCornerShape(8.dp),
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("${fps} FPS", color = Color.White, fontSize = 12.sp)
+                            Text(
+                                text = "${fps} FPS",
+                                color = if (SahaRecorderState.fpsTarget == fps && accent == SahaAccentPreset.MONO) Color.Black else Color.White,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(8, 12, 20).forEach { mbps ->
+                        Button(
+                            onClick = { SahaRecorderState.bitrateMbps = mbps },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (SahaRecorderState.bitrateMbps == mbps) accent.secondary else Color(0xFF1A1A24)
+                            ),
+                            shape = RoundedCornerShape(8.dp),
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(0.dp)
+                        ) {
+                            Text("${mbps} Mbps", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -98,9 +122,9 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                     onClick = {
                         SahaRecorderState.isRecording = !SahaRecorderState.isRecording
                         val msg = if (SahaRecorderState.isRecording) {
-                            "SahaRecorder AKTIF (${SahaRecorderState.fpsTarget} FPS) — Siap rekam saat masuk game"
+                            "SahaRecorder SIAP (${SahaRecorderState.fpsTarget} FPS / ${SahaRecorderState.bitrateMbps} Mbps)"
                         } else {
-                            "SahaRecorder BERHENTI — Video disimpan ke /Movies/SahaLauncher"
+                            "SahaRecorder BERHENTI"
                         }
                         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                         onDismiss()
@@ -112,7 +136,7 @@ fun SahaRecorderDialog(onDismiss: () -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        if (SahaRecorderState.isRecording) "STOP RECORDING" else "MULAI RECORDING",
+                        text = if (SahaRecorderState.isRecording) "STOP RECORDING" else "MULAI RECORDING",
                         color = Color.White,
                         fontWeight = FontWeight.Black
                     )

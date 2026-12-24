@@ -681,7 +681,7 @@ fun ZalithLauncherTheme(
         LocalOverscrollFactory provides MiuixOverscrollFactory,
     ) {
         MaterialExpressiveTheme(
-            colorScheme = currentDisplayScheme,
+            colorScheme = buildSahaGlassColorScheme(SahaUiConfig.accent),
             motionScheme = MotionScheme.expressive(),
             typography = AppTypography,
             content = content
